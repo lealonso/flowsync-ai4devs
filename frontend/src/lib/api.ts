@@ -41,6 +41,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await res.json().catch(() => null);
 
   if (!res.ok) {
+    if (res.status >= 500) {
+      throw new ApiError('Ocurrió un error inesperado. Inténtalo de nuevo.');
+    }
+
     const payload = body as ApiErrorPayload | null;
     const errors = payload?.errors ?? [];
     const fieldErrors: Record<string, string> = {};
