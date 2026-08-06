@@ -33,13 +33,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    if (!token) {
+    const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (!storedToken) {
       setIsLoading(false)
       return
     }
 
     api
-      .fetchProfile(token)
+      .fetchProfile(storedToken)
       .then(setUser)
       .catch(() => {
         localStorage.removeItem(TOKEN_STORAGE_KEY)
@@ -47,7 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null)
       })
       .finally(() => setIsLoading(false))
-  }, [token])
+    // Runs once on mount to hydrate a persisted session. login/signup already
+    // resolve `user` from their own response, so they must not retrigger this.
+  }, [])
 
   const persistSession = useCallback((result: api.AuthResult) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, result.token)
